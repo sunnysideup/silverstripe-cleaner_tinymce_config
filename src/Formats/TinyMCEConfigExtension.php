@@ -38,9 +38,7 @@ class TinyMCEConfigExtension extends Extension
                     $title = $sFormat['title'];
                 }
 
-                if (! isset($sFormat['sort'])) {
-                    $sFormat['sort'] = $sort;
-                }
+                $sFormat['sort'] ??= $sort;
 
                 $formats[] = ['title' => $title] + $sFormat;
             }

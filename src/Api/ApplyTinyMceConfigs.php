@@ -44,11 +44,11 @@ class ApplyTinyMceConfigs
                 );
                 $editor->enablePlugins([
                     'strippastestyles' => Director::absoluteURL(
-                        $pasteResource->getURL() . '?m=' . (string) @filemtime($pasteResource->getPath())
+                        $pasteResource->getURL() . '?m=' . @filemtime($pasteResource->getPath())
                     ),
                     // restores the editor height after leaving full-screen
                     'fullscreenrestoreheight' => Director::absoluteURL(
-                        $heightResource->getURL() . '?m=' . (string) @filemtime($heightResource->getPath())
+                        $heightResource->getURL() . '?m=' . @filemtime($heightResource->getPath())
                     ),
                 ]);
 

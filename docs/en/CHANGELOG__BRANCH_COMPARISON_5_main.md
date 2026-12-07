@@ -1,26 +1,25 @@
 # Breaking changes: 5 -> main
 
-Compared: `5` (2bc55e9) -> `main` (7498319), generated 2026-12-07.
+Compared: `5` (2bc55e9) -> `main` (54bc05a), generated 2026-12-07.
 
 ## Summary
 
-The module now requires Silverstripe framework 6 only and targets the TinyMCE module's `SilverStripe\TinyMCE\TinyMCEConfig`. Sites on Silverstripe 4 or 5 cannot use it.
+The `main` branch only supports Silverstripe framework 6 and changes how the editor config is applied (new extension hook name, new TinyMCE config class, extra plugins loaded).
 
 ## Breaking changes
 
 ### PHP
 
-- `Sunnysideup\CleanerTinyMCEConfig\Extensions\HtmlEditorAdminExtension::init()` was renamed to `onInit()`. Code that calls `init()` on this extension directly will break. Fix: call `onInit()`, or let the `LeftAndMain` extension hook run it.
-- `ApplyTinyMceConfigs::applyAll()` now also enables two additional TinyMCE plugins, `strippastestyles` and `fullscreenrestoreheight`. Their JS files are loaded from `client/js/` through `ModuleResourceLoader`. This changes editor behaviour: pasted content has its inline styles and classes stripped, and the editor height is restored after full-screen. The files are not listed in the changed-files list, so confirm that `client/js/strip-paste-styles.js` and `client/js/fullscreen-restore-height.js` exist on `main` and are exposed (unconfirmed).
-- The extension now applies the editor configs on every `FormSchemaController` that is not a `LeftAndMain`, through the new `FormSchemaControllerEditorConfig` extension. For example, inline Elemental block forms are now affected. Fix: check those editors, or remove the extension from `FormSchemaController` in your own YAML.
+- `Extensions\HtmlEditorAdminExtension::init()` was renamed to `onInit()`. Code calling `init()` on this extension directly, or subclasses overriding `init()`, will no longer work. Rename to `onInit()`.
+- `Api\ApplyTinyMceConfigs::applyAll()` now registers two extra TinyMCE plugins (`strippastestyles`, `fullscreenrestoreheight`) that load JS from `client/js/` via `ModuleResourceLoader`. Pasted content now has inline styles/classes stripped, and editor height is restored after full screen. Behaviour of editors changes. The JS files must be present and exposed (run `vendor-expose`/`composer vendor-expose`). Note: the JS files are not in the changed file list, so they may be missing (unconfirmed).
+- New extension `Extensions\FormSchemaControllerEditorConfig` is applied to `SilverStripe\Admin\FormSchemaController` (non-LeftAndMain controllers, e.g. elemental inline forms). Editor configs now also apply there.
 
 ### Configuration
 
-- `_config/config.yml`: the extension is now registered on `SilverStripe\TinyMCE\TinyMCEConfig`. It was registered on `SilverStripe\Forms\HTMLEditor\TinyMCEConfig`. This follows the framework change, but the `SilverStripe\Forms\HTMLEditor\TinyMCEConfig` config no longer applies. Fix: move any project config that targets the old class name.
-- New default `fixed_row_height: 30` on `SilverStripe\TinyMCE\TinyMCEConfig`. This changes the default editable-area height from the framework's 20px per row. Fix: override it in your own YAML if you want the old height.
-- A new extension, `FormSchemaControllerEditorConfig`, is registered on `SilverStripe\Admin\FormSchemaController`.
+- YAML extension target changed from `SilverStripe\Forms\HTMLEditor\TinyMCEConfig` to `SilverStripe\TinyMCE\TinyMCEConfig` (needs the framework 6 TinyMCE module). Custom config using the old class name will no longer match.
+- `SilverStripe\TinyMCE\TinyMCEConfig.fixed_row_height` is now set to `30` (framework default 20), so editor areas are taller. Override in your own config if undesired.
 
 ### Composer
 
-- `silverstripe/framework` constraint changed from `^4.0 || ^5.0` to `^6.0`. Fix: upgrade the site to Silverstripe 6 first, or stay on branch `5`.
-- `extra.expose` now lists `client/js`. Run `composer vendor-expose` (or an install/update) so the JS assets are published.
+- `silverstripe/framework` constraint changed from `^4.0 || ^5.0` to `^6.0`. Silverstripe 4 and 5 sites cannot install this branch.
+- `extra.expose` now lists `client/js`; the module needs `silverstripe/vendor-plugin` to expose these resources.
